@@ -1,0 +1,44 @@
+{
+  "name": "interactive-2-5d-parallax",
+  "version": "4.5.0",
+  "description": "Transform 2D PNG, JPG, or WebP layer packs into bespoke, interactive 2.5D multiplane WebGL scenes using Three.js or React Three Fiber (R3F) with 7D forensics, edge-safe bleed, mapped DoF, and Live Studio HUD.",
+  "author": {
+    "name": "Harshal-Patel-In"
+  },
+  "license": "MIT",
+  "keywords": [
+    "parallax",
+    "2.5d",
+    "webgl",
+    "threejs",
+    "react-three-fiber",
+    "shaders",
+    "agent-skills"
+  ],
+  "skills": "./skills/",
+  "commands": [
+    {
+      "name": "parallax",
+      "description": "Launch the autonomous 2.5D Parallax Creative Director & Studio",
+      "entry": "./skills/interactive-2-5d-parallax/SKILL.md"
+    },
+    {
+      "name": "parallax-plan",
+      "description": "Analyze assets, inspect layers visually, and generate a multiplane ASCII blueprint without writing code",
+      "entry": "./skills/interactive-2-5d-parallax/SKILL.md",
+      "args": "plan"
+    },
+    {
+      "name": "parallax-studio",
+      "description": "Launch or sync the live browser telemetry tuning HUD",
+      "entry": "./skills/interactive-2-5d-parallax/SKILL.md",
+      "args": "studio"
+    },
+    {
+      "name": "parallax-build",
+      "description": "Build production Lite HTML or React Three Fiber 2.5D parallax code cleanly",
+      "entry": "./skills/interactive-2-5d-parallax/SKILL.md",
+      "args": "build"
+    }
+  ]
+}

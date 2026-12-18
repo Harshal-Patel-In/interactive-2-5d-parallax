@@ -1,0 +1,20 @@
+{
+  "dependencies": {
+    "@react-three/drei": "^9.78.2",
+    "@react-three/fiber": "^8.13.7",
+    "@react-three/postprocessing": "^2.14.13",
+    "@types/three": "^0.155.0",
+    "meshline": "^3.1.6",
+    "postprocessing": "6.37.7",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "three": "^0.154.0"
+  },
+  "overrides": {
+    "postprocessing": "6.37.7"
+  },
+  "resolutions": {
+    "postprocessing": "6.37.7"
+  }
+}
+

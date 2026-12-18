@@ -1,0 +1,41 @@
+{
+  "name": "interactive-2-5d-parallax",
+  "displayName": "Interactive 2.5D Parallax Backgrounds v4.5",
+  "version": "4.5.0",
+  "description": "Transform 2D PNG/JPG layers into bespoke 2.5D multiplane WebGL scenes with 7D boundary/shadow CV forensics, dynamic Creative Director planning, dynamic safety-envelope bleed, mapped DoF, and Live Studio HUD.",
+  "author": "Harshal-Patel-In",
+  "homepage": "https://github.com/Harshal-Patel-In/interactive-2-5d-parallax#readme",
+  "repository": "https://github.com/Harshal-Patel-In/interactive-2-5d-parallax",
+  "logo": "skills/interactive-2-5d-parallax/assets/icons/icon-rounded-dark.svg",
+  "icon": "./skills/interactive-2-5d-parallax/assets/icons/icon-rounded-dark.svg",
+  "commands": [
+    {
+      "name": "parallax",
+      "description": "Launch the autonomous 2.5D Parallax Creative Director & Studio",
+      "entry": "skills/interactive-2-5d-parallax/SKILL.md"
+    },
+    {
+      "name": "parallax-plan",
+      "description": "Run asset forensics and generate multiplane ASCII blueprint without modifying code",
+      "entry": "skills/interactive-2-5d-parallax/SKILL.md",
+      "args": "plan"
+    },
+    {
+      "name": "parallax-studio",
+      "description": "Launch or sync the live browser telemetry tuning HUD",
+      "entry": "skills/interactive-2-5d-parallax/SKILL.md",
+      "args": "studio"
+    },
+    {
+      "name": "parallax-build",
+      "description": "Build production Lite HTML or React Three Fiber 2.5D parallax code cleanly",
+      "entry": "skills/interactive-2-5d-parallax/SKILL.md",
+      "args": "build"
+    }
+  ],
+  "suggestedPrompts": [
+    "/parallax plan ./layers",
+    "/parallax studio ./layers",
+    "/parallax build ./layers"
+  ]
+}

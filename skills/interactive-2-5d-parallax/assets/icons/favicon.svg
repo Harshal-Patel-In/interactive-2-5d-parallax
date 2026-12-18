@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 56 56" role="img" aria-label="Interactive 2.5D Parallax">
+  <style>
+    .plane { fill: #000000; }
+    @media (prefers-color-scheme: dark) {
+      .plane { fill: #ffffff; }
+    }
+  </style>
+  <polygon class="plane" points="8,34 22,34 34,56 20,56" />
+  <polygon class="plane" points="19,21 33,21 45,43 31,43" />
+  <polygon class="plane" points="30,8 44,8 56,30 42,30" />
+</svg>

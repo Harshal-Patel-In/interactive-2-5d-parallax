@@ -1,0 +1,66 @@
+{
+  "name": "interactive-2-5d-parallax",
+  "version": "4.5.0",
+  "description": "Transform 2D PNG, JPG, or WebP layer packs into bespoke, interactive 2.5D multiplane WebGL scenes using Three.js or React Three Fiber (R3F) with 7D CV forensics, edge-safe bleed geometry, mapped Depth-of-Field, and Live Studio HUD.",
+  "main": "skills/interactive-2-5d-parallax/assets/templates/Scene.jsx",
+  "bin": {
+    "parallax-mcp": "./skills/interactive-2-5d-parallax/scripts/mcp-server.mjs"
+  },
+  "files": [
+    "skills/interactive-2-5d-parallax/",
+    ".claude-plugin/",
+    ".cursor-plugin/",
+    ".mcp.json",
+    "plugin.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "scripts": {
+    "analyze": "node skills/interactive-2-5d-parallax/scripts/analyze-layers.mjs",
+    "split": "node skills/interactive-2-5d-parallax/scripts/split-components.mjs",
+    "scaffold": "node skills/interactive-2-5d-parallax/scripts/scaffold-scene.mjs",
+    "qa": "node skills/interactive-2-5d-parallax/scripts/qa-verify.mjs",
+    "mcp": "node skills/interactive-2-5d-parallax/scripts/mcp-server.mjs",
+    "mcp:http": "node skills/interactive-2-5d-parallax/scripts/mcp-server.mjs --http --port 8787",
+    "release:zip": "node skills/interactive-2-5d-parallax/scripts/build-release.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Harshal-Patel-In/interactive-2-5d-parallax.git"
+  },
+  "homepage": "https://github.com/Harshal-Patel-In/interactive-2-5d-parallax#readme",
+  "bugs": {
+    "url": "https://github.com/Harshal-Patel-In/interactive-2-5d-parallax/issues"
+  },
+  "keywords": [
+    "threejs",
+    "react-three-fiber",
+    "drei",
+    "parallax",
+    "2.5d",
+    "multiplane",
+    "shaders",
+    "depth-of-field",
+    "postprocessing",
+    "material-compliance",
+    "studio-hud",
+    "agent-skills",
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "codex",
+    "cursor",
+    "vite-plugin",
+    "antigravity-skill"
+  ],
+  "author": "Harshal-Patel-In",
+  "license": "MIT",
+  "peerDependencies": {
+    "@react-three/drei": ">=9.0.0",
+    "@react-three/fiber": ">=8.0.0",
+    "@react-three/postprocessing": "^2.14.13",
+    "postprocessing": "6.37.7",
+    "three": ">=0.154.0"
+  }
+}

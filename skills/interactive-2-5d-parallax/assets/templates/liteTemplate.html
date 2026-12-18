@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 4 56 56'%3E%3Cstyle%3E.p%7Bfill:%23000%7D@media(prefers-color-scheme:dark)%7B.p%7Bfill:%23fff%7D%7D%3C/style%3E%3Cpolygon class='p' points='8,34 22,34 34,56 20,56'/%3E%3Cpolygon class='p' points='19,21 33,21 45,43 31,43'/%3E%3Cpolygon class='p' points='30,8 44,8 56,30 42,30'/%3E%3C/svg%3E">
+  <title>__SCENE_TITLE__</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background-color: __BG_COLOR__; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #ede8dc; }
+    #scene-wrap { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    #blur-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.18); filter: blur(34px) brightness(0.38) saturate(1.15); pointer-events: none; display: none; }
+    #blur-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 48%, transparent 25%, rgba(10, 9, 8, 0.72) 100%); pointer-events: none; display: none; }
+    #scene-container { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    #scene-container.cinema-card { border-radius: 18px; flex-shrink: 0; box-shadow: 0 24px 64px rgba(0,0,0,0.68), 0 0 0 1px rgba(240,230,210,0.14); }
+    .pan-hint {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 60; pointer-events: none;
+      padding: 5px 12px; border-radius: 9999px; background: rgba(20,18,16,0.74); border: 1px solid rgba(240,230,210,0.16);
+      font-size: 11px; font-family: ui-monospace, monospace; color: rgba(240,230,210,0.85); display: none;
+    }
+    .hud-bar {
+      position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+      max-width: calc(100vw - 20px); gap: 8px; padding: 5px 7px;
+      background: rgba(28, 26, 24, 0.76); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(240, 230, 210, 0.16); border-radius: 9999px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42); z-index: 50;
+    }
+    .segment-group { display: flex; align-items: center; background: rgba(14, 13, 12, 0.55); padding: 3px; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.06); }
+    .btn-pill { border: none; outline: none; background: transparent; color: rgba(237,232,220,0.68); font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 9999px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    .btn-pill.active { color: #1c1a17; background: #f0e6d2; font-weight: 600; }
+    .btn-icon { border: 1px solid rgba(255,255,255,0.08); outline: none; background: rgba(255,255,255,0.06); color: rgba(237,232,220,0.75); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-icon.active { background: rgba(240,230,210,0.2); color: #f0e6d2; border-color: rgba(240,230,210,0.35); }
+    .layer-stats-drawer {
+      position: fixed; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 54px); left: 50%; transform: translateX(-50%) translateY(8px);
+      width: min(280px, calc(100vw - 24px)); max-height: min(46dvh, 280px); overflow-y: auto;
+      background: rgba(20, 18, 16, 0.88); backdrop-filter: blur(22px); border: 1px solid rgba(240,230,210,0.14);
+      border-radius: 14px; padding: 12px 14px; z-index: 50; opacity: 0; pointer-events: none; transition: all 0.22s ease;
+    }
+    .layer-stats-drawer.open { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    .layer-row { display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); color: rgba(240,230,210,0.72); }
+    .layer-row:last-child { border-bottom: none; }
+    #loader { position: fixed; inset: 0; background: #141312; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; transition: opacity 0.45s ease; font-family: monospace; font-size: 12px; gap: 10px; }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div id="scene-wrap">
+    <img id="blur-backdrop" alt="" aria-hidden="true" />
+    <div id="blur-vignette" aria-hidden="true"></div>
+    <div id="scene-container"></div>
+  </div>
+  <div class="pan-hint" id="pan-hint">Scroll / Drag Vertically to Explore ↕</div>
+
+  <div class="hud-bar">
+    <div class="segment-group">
+      <button class="btn-pill" id="btn-low" data-depth="low">Low</button>
+      <button class="btn-pill active" id="btn-medium" data-depth="medium">Medium</button>
+      <button class="btn-pill" id="btn-high" data-depth="high">High</button>
+    </div>
+    <button class="btn-icon active" id="btn-drift" title="Toggle Ambient Motion">🌬</button>
+    <button class="btn-icon" id="btn-stats" title="Layer Depths">⚙</button>
+  </div>
+
+  <div class="layer-stats-drawer" id="stats-drawer">
+    <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#e5c99f;margin-bottom:8px;display:flex;justify-content:space-between;">
+      <span>Layer Staging</span><span id="active-mode-label">MEDIUM</span>
+    </div>
+    <div id="stats-list"></div>
+  </div>
+
+  <div id="loader">
+    <div>LOADING PARALLAX SCENE</div>
+    <div id="load-count" style="color:rgba(240,230,210,0.5);">0 / 0 Loaded</div>
+  </div>
+
+  <script type="module">
+    import * as THREE from '__THREE_IMPORT_SRC__';
+
+    const LAYER_MANIFEST = __LAYER_MANIFEST__;
+    const BLEED = __BLEED__;
+    const BG_COLOR = '__BG_COLOR__'.startsWith('__') ? '#141312' : '__BG_COLOR__';
+    const MOBILE_MODE = '__MOBILE_MODE__'.startsWith('__') ? 'smart-crop' : '__MOBILE_MODE__';
+    const DESKTOP_MODE = '__DESKTOP_MODE__'.startsWith('__') ? MOBILE_MODE : '__DESKTOP_MODE__';
+    const MOBILE_FOCUS_X = '__MOBILE_FOCUS_X__'.startsWith('__') ? 0.5 : parseFloat('__MOBILE_FOCUS_X__');
+    const MOBILE_FOCUS_Y = '__MOBILE_FOCUS_Y__'.startsWith('__') ? 0.5 : parseFloat('__MOBILE_FOCUS_Y__');
+    const wrapEl = document.getElementById('scene-wrap');
+    const container = document.getElementById('scene-container');
+    const backdropImg = document.getElementById('blur-backdrop');
+    const backdropVig = document.getElementById('blur-vignette');
+    const panHintEl = document.getElementById('pan-hint');
+    if (LAYER_MANIFEST[0]?.src) backdropImg.src = LAYER_MANIFEST[0].src;
+
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+    container.appendChild(canvas);
+
+    function resolveSceneAspect(manifest) {
+      const nonTiled = manifest.filter((c) => !((c.repeatX && c.repeatX > 1) || (c.driftSpeed && c.driftSpeed > 0)));
+      const pool = nonTiled.length ? nonTiled : manifest;
+      const bg = pool[0];
+      if (bg?.aspect && ((bg.alphaCovNum ?? 0.5) >= 0.8 || bg.edgeTopology === 'FULL_WIDTH_TERRAIN')) {
+        return Math.min(2.8, Math.max(0.40, bg.aspect));
+      }
+      const aspects = pool.map((c) => c.aspect || 1.778).sort((a, b) => a - b);
+      const raw = aspects.length ? aspects[Math.floor(aspects.length / 2)] : 1.778;
+      return Math.min(2.8, Math.max(0.40, raw));
+    }
+
+    function classifyRegime(viewAspect, sAspect) {
+      const safeScene = Math.max(0.35, sAspect);
+      const ratio = viewAspect / safeScene;
+      const isPortrait = safeScene < 0.88;
+      const isNarrow = isPortrait ? viewAspect < 0.38 : ratio < 0.82;
+      const isWide = ratio > (isPortrait ? 1.18 : 1.15);
+      return { ratio, isPortrait, isNarrow, isWide, isConstrained: isNarrow || isWide };
+    }
+
+    const heroCinemaAspect = resolveSceneAspect(LAYER_MANIFEST);
+    let layoutState = { isCinemaCard: false, isNarrow: false, isWide: false, isConstrained: false, activeMode: 'smart-crop', viewAspect: 1.778 };
+    let renderer = null;
+
+    function updateContainerLayout() {
+      const vw = wrapEl?.clientWidth || window.innerWidth;
+      const vh = wrapEl?.clientHeight || window.innerHeight;
+      const vAspect = vw / Math.max(1, vh);
+      const reg = classifyRegime(vAspect, heroCinemaAspect);
+      const activeMode = reg.isNarrow ? MOBILE_MODE : reg.isWide ? DESKTOP_MODE : 'smart-crop';
+      const isCinemaCard = reg.isConstrained && activeMode === 'contain-blur';
+      const isSmartPan = !isCinemaCard && reg.isWide && activeMode === 'smart-crop' && vAspect / Math.max(0.4, heroCinemaAspect) > 1.15;
+      layoutState = { ...reg, activeMode, isCinemaCard, isSmartPan, viewAspect: vAspect };
+
+      panHintEl.style.display = isSmartPan ? 'block' : 'none';
+      if (isCinemaCard) {
+        const reserveH = vh <= 500 ? 74 : 24;
+        const availW = Math.max(220, vw - 24);
+        const availH = Math.max(260, vh - reserveH);
+        let cw, ch;
+        if (reg.isNarrow) {
+          cw = Math.round(Math.min(availW, vh * 0.72 * heroCinemaAspect));
+          ch = Math.round(Math.min(availH, cw / heroCinemaAspect));
+          cw = Math.round(ch * heroCinemaAspect);
+        } else {
+          const capH = heroCinemaAspect < 1.0 ? Math.min(availH, vh * 0.91) : Math.min(availH, vh * 0.84);
+          ch = Math.round(Math.min(capH, availW / heroCinemaAspect));
+          cw = Math.round(ch * heroCinemaAspect);
+        }
+        container.classList.add('cinema-card');
+        container.style.width = `${cw}px`;
+        container.style.height = `${ch}px`;
+        backdropImg.style.display = 'block';
+        backdropVig.style.display = 'block';
+      } else {
+        container.classList.remove('cinema-card');
+        container.style.width = '100%';
+        container.style.height = '100%';
+        backdropImg.style.display = 'none';
+        backdropVig.style.display = 'none';
+      }
+      if (renderer) {
+        renderer.setClearColor(new THREE.Color(BG_COLOR), isCinemaCard ? 0 : 1);
+      }
+      return { vw, vh };
+    }
+
+    updateContainerLayout();
+    let W = container.offsetWidth || window.innerWidth;
+    let H = container.offsetHeight || window.innerHeight;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(55, W / Math.max(1, H), 0.1, 100);
+    camera.position.z = 5.0;
+
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(W, H);
+    renderer.setClearColor(new THREE.Color(BG_COLOR), layoutState.isCinemaCard ? 0 : 1);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const loader = new THREE.TextureLoader();
+    let loadedCount = 0;
+    const loadCountEl = document.getElementById('load-count');
+    const loaderEl = document.getElementById('loader');
+
+    const loadTex = (item) => new Promise((resolve, reject) => {
+      loader.load(item.src, (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        if (item.isPixelArt) {
+          tex.minFilter = THREE.NearestFilter;
+          tex.magFilter = THREE.NearestFilter;
+          tex.generateMipmaps = false;
+        } else {
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.generateMipmaps = true;
+          tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        }
+        if (item.driftSpeed > 0 || (item.repeatX && item.repeatX > 1)) {
+          tex.wrapS = THREE.RepeatWrapping;
+          if (item.repeatX > 1) tex.repeat.set(item.repeatX, 1);
+        }
+        loadedCount++;
+        if (loadCountEl) loadCountEl.textContent = `${loadedCount} / ${LAYER_MANIFEST.length} Loaded`;
+        resolve(tex);
+      }, undefined, reject);
+    });
+
+    const heroCfg = LAYER_MANIFEST.find((c) => c.isHero);
+    const inferredFocusX = !Number.isNaN(MOBILE_FOCUS_X)
+      ? MOBILE_FOCUS_X
+      : (heroCfg?.centerX ?? (Array.isArray(heroCfg?.normBbox) ? (heroCfg.normBbox[0] + heroCfg.normBbox[2]) * 0.5 : 0.5));
+    const inferredFocusY = !Number.isNaN(MOBILE_FOCUS_Y) ? MOBILE_FOCUS_Y : (heroCfg?.focusY ?? 0.5);
+    const blendedFocusX = THREE.MathUtils.lerp(inferredFocusX, 0.5, 0.08);
+    const blendedFocusY = THREE.MathUtils.lerp(inferredFocusY, 0.5, 0.08);
+    const layers = [];
+
+    const refW = LAYER_MANIFEST[0]?.width || 1920;
+    const refH = LAYER_MANIFEST[0]?.height || 1080;
+
+    function computeFrustumSize(cfg, index) {
+      const dist = Math.max(0.5, camera.position.z - cfg.bz);
+      const effectiveAspect = cfg.aspect * (cfg.repeatX > 1 ? cfg.repeatX : 1);
+      const { isNarrow, isWide, isConstrained, isCinemaCard, activeMode } = layoutState;
+      const isContain = Boolean(isCinemaCard);
+      const isWideStage = !isContain && isWide && heroCinemaAspect < 1.15 && activeMode === 'wide-stage';
+      const vH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist;
+      const vW = vH * camera.aspect;
+      let baseW, baseH;
+      if (isContain) {
+        baseW = camera.aspect >= effectiveAspect ? vW : vH * effectiveAspect;
+        baseH = baseW / effectiveAspect;
+      } else if (isWideStage) {
+        if (index === 0) {
+          baseW = vW * 1.14;
+          baseH = baseW / effectiveAspect;
+        } else {
+          baseH = vH * 1.04;
+          baseW = baseH * effectiveAspect;
+        }
+      } else if (camera.aspect > effectiveAspect) {
+        baseW = vW;
+        baseH = baseW / effectiveAspect;
+      } else {
+        baseH = vH;
+        baseW = baseH * effectiveAspect;
+      }
+      const isTiled = (cfg.repeatX && cfg.repeatX > 1) || (cfg.driftSpeed && cfg.driftSpeed > 0);
+      const cw = cfg.width || refW;
+      const ch = cfg.height || refH;
+      if (index > 0 && cfg.edgeTopology === 'FLOATING_CUTOUT' && !isTiled && refW >= 800 && cw <= refW * 0.75 && ch <= refH * 0.75 && (cfg.alphaCovNum ?? 0.5) > 0.28) {
+        const refBW = camera.aspect > heroCinemaAspect ? vW : vH * heroCinemaAspect;
+        const refBH = refBW / Math.max(0.4, heroCinemaAspect);
+        baseW = Math.max(vW * 0.14, refBW * (cw / Math.max(1, refW)));
+        baseH = Math.max(vH * 0.14, refBH * (ch / Math.max(1, refH)));
+      }
+      const isPortraitSmartPan = !isContain && !isWideStage && baseH > vH * 1.15;
+      const edgeProtected = !(isWideStage && index > 0) && (cfg.edgeTopology === 'FULL_WIDTH_TERRAIN' || cfg.edgeTopology === 'CORNER_VIGNETTE' || cfg.bz < -2.0);
+      const constrainedBaseBleed = isConstrained && !isContain ? Math.min(BLEED, 1.05) : BLEED;
+      const scaleVal = cfg.scale ?? 1.0;
+      const hasCustomScale = typeof scaleVal === 'number' && scaleVal !== 1.0;
+      let effBleed = isContain ? (edgeProtected ? Math.max(BLEED, 1.12) : 1.02) : isWideStage ? (index === 0 ? 1.08 : 1.0) : (hasCustomScale && !edgeProtected) ? 1.0 : constrainedBaseBleed;
+      if (edgeProtected) {
+        const dampY = isContain ? 1.0 : isConstrained ? 0.42 : 1.0;
+        const camSweepX = dist * Math.tan(0.068) * (isWide && !isContain ? 0.45 : 1.0);
+        const shiftX = ((cfg.highFactor || cfg.boldFactor || 0.4) * (isWide && !isContain ? 0.42 : 1.0)) + Math.abs(cfg.scrollFX || 0) * 0.5;
+        const reqBleedX = ((vW + 2 * (shiftX + camSweepX)) / Math.max(0.1, baseW)) * 1.03;
+        const camSweepY = dist * Math.tan(0.045) * dampY;
+        const reqBleedY = ((vH + 2 * ((cfg.highFactor || 0.4) * 0.75 * dampY + camSweepY)) / Math.max(0.1, baseH)) * 1.03;
+        const minTopo = isContain ? (cfg.edgeTopology === 'CORNER_VIGNETTE' ? 1.18 : 1.12) : isConstrained ? 1.04 : (cfg.edgeTopology === 'CORNER_VIGNETTE' ? 1.24 : 1.16);
+        const maxCap = isContain ? 1.34 : isConstrained ? 1.09 : 1.42;
+        effBleed = Math.min(maxCap, Math.max(constrainedBaseBleed, minTopo, reqBleedX, reqBleedY));
+      }
+      const wideStageScale = isWideStage && index > 0 ? (cfg.edgeTopology === 'FLOATING_CUTOUT' ? 1.18 : 1.24) : 1.0;
+      const planeW = baseW * effBleed * scaleVal * wideStageScale;
+      const planeH = baseH * effBleed * scaleVal * wideStageScale;
+      const anchorStr = String(cfg.cornerAnchor || '');
+      const sideBias = isNarrow ? 0.22 : 0.14;
+      let baseOffsetX = anchorStr.includes('left') ? (planeW - vW) * sideBias : anchorStr.includes('right') ? -(planeW - vW) * sideBias : 0;
+      if (isNarrow && !isContain) {
+        const panRaw = (0.5 - blendedFocusX) * planeW;
+        const maxPan = Math.max(0, (planeW - vW) * 0.44);
+        baseOffsetX = THREE.MathUtils.clamp(panRaw, -maxPan, maxPan);
+      }
+      let baseOffsetY = anchorStr.includes('top') ? (planeH - vH) * 0.18 : anchorStr.includes('bottom') ? -(planeH - vH) * 0.14 : 0;
+      if (isWide && !isContain && !isWideStage) {
+        const panYRaw = -(0.5 - blendedFocusY) * planeH;
+        const maxPanY = Math.max(0, (planeH - vH) * 0.44);
+        baseOffsetY = THREE.MathUtils.clamp(panYRaw, -maxPanY, maxPanY);
+      }
+      const spreadX = isWideStage && index > 0 ? Math.min(2.0, (camera.aspect / Math.max(0.4, heroCinemaAspect)) * 0.55) : 1.0;
+      const explicitOffX = cfg.offsetX || 0;
+      let rawStageX = explicitOffX * baseW * spreadX;
+      if (isWideStage && index > 0 && Math.abs(explicitOffX) < 0.005 && cfg.edgeTopology === 'FLOATING_CUTOUT' && !cfg.isHero) {
+        const naturalOff = (cfg.centerX ?? 0.5) - 0.5;
+        if (Math.abs(naturalOff) > 0.05) rawStageX = naturalOff * vW * 0.48;
+      }
+      baseOffsetX += isWideStage && index > 0 ? THREE.MathUtils.clamp(rawStageX, -vW * 0.44, vW * 0.44) : rawStageX;
+      baseOffsetY += -(cfg.offsetY || 0) * baseH * (isWideStage && index > 0 ? 1.05 : 1.0);
+      const verticalPanTravel = isPortraitSmartPan ? Math.max(0, (baseH - vH) * 0.46) : 0;
+      return { planeW, planeH, baseOffsetX, baseOffsetY, vW, vH, dist, edgeProtected, isPortraitSmartPan, verticalPanTravel };
+    }
+
+    let tX = 0, tY = 0, cX = 0, cY = 0;
+    let gX = 0, gY = 0;
+    let scrollProg = 0, smoothScrollProg = 0;
+    let verticalPan = 0, smoothPanY = 0;
+    let dragState = { active: false, startY: 0, startPan: 0 };
+    let ambientEnabled = true;
+    let currentCamRotY = 0.035, targetCamRotY = 0.035;
+    let currentCamRotX = 0.025, targetCamRotX = 0.025;
+
+    window.addEventListener('mousemove', (e) => {
+      tX = (e.clientX / window.innerWidth - 0.5) * 2;
+      tY = -(e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => { tX = 0; tY = 0; });
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches?.[0]) {
+        tX = (e.touches[0].clientX / window.innerWidth - 0.5) * 2;
+        tY = -(e.touches[0].clientY / window.innerHeight - 0.5) * 2;
+      }
+    }, { passive: true });
+
+    container.addEventListener('wheel', (e) => {
+      if (!layoutState.isSmartPan) return;
+      e.preventDefault();
+      verticalPan = THREE.MathUtils.clamp(verticalPan + e.deltaY * 0.0018, -1.0, 1.0);
+      panHintEl.style.display = 'none';
+    }, { passive: false });
+    container.addEventListener('pointerdown', (e) => {
+      if (!layoutState.isSmartPan) return;
+      dragState = { active: true, startY: e.clientY, startPan: verticalPan };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragState.active) return;
+      const dy = e.clientY - dragState.startY;
+      if (Math.abs(dy) > 4) panHintEl.style.display = 'none';
+      verticalPan = THREE.MathUtils.clamp(dragState.startPan - dy * 0.0032, -1.0, 1.0);
+    }, { passive: true });
+    const stopDrag = () => { dragState.active = false; };
+    window.addEventListener('pointerup', stopDrag);
+    window.addEventListener('pointercancel', stopDrag);
+
+    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    function attachLiteGyro() {
+      const onOrient = (e) => {
+        if (e.gamma === null || e.beta === null) return;
+        gX = THREE.MathUtils.clamp(e.gamma / 30, -1, 1);
+        gY = THREE.MathUtils.clamp((e.beta - 45) / 30, -1, 1);
+      };
+      window.addEventListener('deviceorientation', onOrient, true);
+      window.addEventListener('deviceorientationabsolute', onOrient, true);
+    }
+    if (isTouchDevice) {
+      if (isIOS && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const enableOnTap = async () => {
+          try {
+            if ((await DeviceOrientationEvent.requestPermission()) === 'granted') attachLiteGyro();
+          } catch {}
+          window.removeEventListener('touchend', enableOnTap);
+        };
+        window.addEventListener('touchend', enableOnTap, { passive: true });
+      } else {
+        attachLiteGyro();
+      }
+    }
+
+    function updateScrollProg() {
+      const rect = container.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const mid = rect.top + rect.height * 0.5;
+      scrollProg = Math.max(-1.4, Math.min(1.4, (vh * 0.5 - mid) / (vh * 0.5 + rect.height * 0.5)));
+    }
+    window.addEventListener('scroll', updateScrollProg, { passive: true });
+    updateScrollProg();
+
+    function handleResize() {
+      updateContainerLayout();
+      W = container.offsetWidth || window.innerWidth;
+      H = container.offsetHeight || window.innerHeight;
+      camera.aspect = W / Math.max(1, H);
+      camera.updateProjectionMatrix();
+      renderer.setSize(W, H);
+      layers.forEach((layer, idx) => {
+        const sized = computeFrustumSize(layer.userData.cfg, idx);
+        layer.geometry.dispose();
+        layer.geometry = new THREE.PlaneGeometry(sized.planeW, sized.planeH);
+        layer.userData.sized = sized;
+        layer.userData.base = [sized.baseOffsetX, sized.baseOffsetY, layer.userData.cfg.bz];
+      });
+    }
+    window.addEventListener('resize', handleResize, { passive: true });
+    new ResizeObserver(handleResize).observe(container);
+
+    const clock = new THREE.Clock();
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    let totalTime = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.1);
+      totalTime += dt;
+      if (!prefersReducedMotion) {
+        const targetInX = THREE.MathUtils.clamp(tX + gX * 0.75, -1.2, 1.2);
+        const targetInY = THREE.MathUtils.clamp(tY + gY * 0.75, -1.2, 1.2);
+        cX += (targetInX - cX) * 0.065;
+        cY += (targetInY - cY) * 0.065;
+        smoothScrollProg += (scrollProg - smoothScrollProg) * 0.06;
+        smoothPanY += (verticalPan - smoothPanY) * 0.09;
+        currentCamRotY += (targetCamRotY - currentCamRotY) * 0.08;
+        currentCamRotX += (targetCamRotX - currentCamRotX) * 0.08;
+        camera.rotation.y = cX * currentCamRotY;
+        camera.rotation.x = cY * currentCamRotX;
+      }
+
+      const camYaw = Math.abs(camera.rotation.y);
+      const camPitch = Math.abs(camera.rotation.x);
+
+      for (let i = 0; i < layers.length; i++) {
+        const layer = layers[i];
+        const cfg = layer.userData.cfg;
+        const [bx, by] = layer.userData.base;
+        layer.userData.currentFactor += (layer.userData.targetFactor - layer.userData.currentFactor) * 0.08;
+        const f = layer.userData.currentFactor;
+        const sx = (layer.userData.scrollFX || 0) * smoothScrollProg;
+        const sy = (layer.userData.scrollFY || 0) * smoothScrollProg;
+
+        if (ambientEnabled && !prefersReducedMotion && layer.userData.driftSpeed > 0 && layer.material.map) {
+          layer.material.map.offset.x += dt * layer.userData.driftSpeed * 0.015;
+        }
+
+        let ox = cX * f + sx;
+        let oy = cY * f + sy;
+        const sized = layer.userData.sized;
+        const panDrive = sized?.isPortraitSmartPan ? THREE.MathUtils.clamp(smoothPanY - cY * 0.34, -1.0, 1.0) : 0;
+        let panY = panDrive * (sized?.verticalPanTravel || 0);
+        const floatY = ambientEnabled && !prefersReducedMotion && (cfg.floatAmp || 0) > 0
+          ? Math.sin(totalTime * (cfg.floatSpeed || 1.1) + (cfg.floatPhase ?? i * 1.17)) * cfg.floatAmp * sized.vH
+          : 0;
+        if (ambientEnabled && !prefersReducedMotion && ((cfg.spinSpeed || 0) !== 0 || (cfg.rotSwayDeg || 0) > 0)) {
+          layer.rotation.z = (cfg.spinSpeed || 0) * totalTime + THREE.MathUtils.degToRad(cfg.rotSwayDeg || 0) * Math.sin(totalTime * 0.8 + i);
+        }
+
+        if (sized?.edgeProtected) {
+          const budgetX = Math.max(0.02, sized.planeW * 0.5 - (sized.vW * 0.5 + sized.dist * Math.tan(camYaw)) - 0.03);
+          const budgetY = Math.max(0.02, sized.planeH * 0.5 - (sized.vH * 0.5 + sized.dist * Math.tan(camPitch)) - 0.03);
+          const clampedBase = THREE.MathUtils.clamp(by + panY, -budgetY * 0.9, budgetY * 0.9);
+          panY = clampedBase - by;
+          ox = budgetX * Math.tanh(ox / budgetX);
+          oy = budgetY * Math.tanh(oy / budgetY);
+        }
+
+        layer.position.x = bx + ox;
+        layer.position.y = by + panY + oy + floatY;
+      }
+      renderer.render(scene, camera);
+    }
+
+    const DEPTH_CAM = {
+      low: { rotY: 0.022, rotX: 0.016, key: 'lowFactor' },
+      medium: { rotY: 0.035, rotX: 0.025, key: 'mediumFactor' },
+      high: { rotY: 0.068, rotX: 0.045, key: 'highFactor' },
+    };
+
+    function normalizeMode(mode) {
+      if (mode === 'subtle') return 'medium';
+      if (mode === 'bold') return 'high';
+      return DEPTH_CAM[mode] ? mode : 'medium';
+    }
+
+    function setMode(rawMode) {
+      const mode = normalizeMode(rawMode);
+      const cfg = DEPTH_CAM[mode];
+      targetCamRotY = cfg.rotY;
+      targetCamRotX = cfg.rotX;
+      for (const l of layers) {
+        l.userData.targetFactor = l.userData[cfg.key] ?? l.userData.mediumFactor;
+      }
+      for (const id of ['low', 'medium', 'high']) {
+        const el = document.getElementById(`btn-${id}`);
+        if (el) el.classList.toggle('active', id === mode);
+      }
+      document.getElementById('active-mode-label').textContent = mode.toUpperCase();
+      const statsList = document.getElementById('stats-list');
+      statsList.textContent = '';
+      for (const l of layers.slice().reverse()) {
+        const row = document.createElement('div');
+        row.className = 'layer-row';
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = String(l.userData.name ?? '');
+        const factorSpan = document.createElement('span');
+        factorSpan.style.cssText = 'font-family:monospace;color:#e5c99f;';
+        factorSpan.textContent = l.userData.targetFactor.toFixed(3);
+        row.appendChild(nameSpan);
+        row.appendChild(factorSpan);
+        statsList.appendChild(row);
+      }
+    }
+
+    for (const id of ['low', 'medium', 'high']) {
+      document.getElementById(`btn-${id}`).onclick = () => setMode(id);
+    }
+    document.getElementById('btn-drift').onclick = (e) => {
+      ambientEnabled = !ambientEnabled;
+      e.currentTarget.classList.toggle('active', ambientEnabled);
+    };
+    document.getElementById('btn-stats').onclick = (e) => {
+      const drawer = document.getElementById('stats-drawer');
+      drawer.classList.toggle('open');
+      e.currentTarget.classList.toggle('active', drawer.classList.contains('open'));
+    };
+
+    (async () => {
+      await new Promise((r) => requestAnimationFrame(r));
+      const textures = await Promise.all(LAYER_MANIFEST.map(loadTex));
+      LAYER_MANIFEST.forEach((cfg, idx) => {
+        const sized = computeFrustumSize(cfg, idx);
+        const geo = new THREE.PlaneGeometry(sized.planeW, sized.planeH);
+        const mat = new THREE.MeshBasicMaterial({
+          map: textures[idx],
+          transparent: true,
+          opacity: cfg.opacity ?? 1.0,
+          blending: cfg.blendMode === 'additive' ? THREE.AdditiveBlending : THREE.NormalBlending,
+          depthWrite: false,
+          depthTest: false,
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(sized.baseOffsetX, sized.baseOffsetY, cfg.bz);
+        mesh.renderOrder = Math.round(((cfg.bz ?? 0) + 5) * 1000) + idx;
+        mesh.visible = cfg.visible !== false;
+        mesh.userData = {
+          name: cfg.name,
+          cfg,
+          sized,
+          base: [sized.baseOffsetX, sized.baseOffsetY, cfg.bz],
+          aspect: cfg.aspect,
+          lowFactor: cfg.lowFactor ?? (cfg.subtleFactor ? cfg.subtleFactor * 0.65 : 0.05),
+          mediumFactor: cfg.mediumFactor ?? cfg.subtleFactor ?? 0.1,
+          highFactor: cfg.highFactor ?? cfg.boldFactor ?? 0.18,
+          currentFactor: cfg.mediumFactor ?? cfg.subtleFactor ?? 0.1,
+          targetFactor: cfg.mediumFactor ?? cfg.subtleFactor ?? 0.1,
+          scrollFX: cfg.scrollFX || 0,
+          scrollFY: cfg.scrollFY || 0,
+          driftSpeed: cfg.driftSpeed || 0,
+        };
+        scene.add(mesh);
+        layers.push(mesh);
+      });
+      setMode('__DEFAULT_DEPTH__');
+      setTimeout(() => loaderEl.classList.add('hidden'), 150);
+      animate();
+    })();
+  </script>
+</body>
+</html>

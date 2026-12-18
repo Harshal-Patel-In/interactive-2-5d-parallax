@@ -1,0 +1,15 @@
+assets/banners/
+dist/
+.parallax/
+.github/
+node_modules/
+coverage/
+Thumbs.db
+*.log
+*.webm
+*.mp4
+.env
+.env.*
+*.pem
+*.key
+credentials.json

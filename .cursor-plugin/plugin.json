@@ -1,0 +1,12 @@
+{
+  "name": "interactive-2-5d-parallax",
+  "displayName": "Interactive 2.5D Parallax Backgrounds v4.5",
+  "version": "4.5.0",
+  "description": "Transform 2D PNG/JPG/WebP layers into interactive 2.5D multiplane WebGL scenes (Zero-Build Lite HTML or Pro R3F Studio) with 7D forensics and Live Studio HUD.",
+  "author": "Harshal-Patel-In",
+  "license": "MIT",
+  "logo": "./skills/interactive-2-5d-parallax/assets/icons/icon-dark-256.png",
+  "skills": [
+    "./skills/interactive-2-5d-parallax/SKILL.md"
+  ]
+}

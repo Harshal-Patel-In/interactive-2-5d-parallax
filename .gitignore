@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.parallax/
+.DS_Store
+Thumbs.db
+*.log
+*.webm
+*.mp4
+coverage/
+.env
+.env.*
+*.pem
+*.key
+credentials.json
