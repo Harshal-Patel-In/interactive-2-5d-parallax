@@ -10,6 +10,11 @@
 **Universal Open-Source WebGL Parallax Engine with 7D Boundary/Occlusion CV, Cohesive Prop Splitting, Dynamic Safety-Envelope Bleed, Dual Tracks (Lite HTML & Pro R3F), Live Studio HUD, and Built-In MCP Server**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![npm](https://img.shields.io/npm/v/interactive-2-5d-parallax?color=cb3837&label=npm)](https://www.npmjs.com/package/interactive-2-5d-parallax)
+[![skills.sh](https://img.shields.io/badge/skills.sh-interactive--2--5d--parallax-black.svg)](https://skills.sh/Harshal-Patel-In/interactive-2-5d-parallax)
+[![Context7](https://img.shields.io/badge/Context7-Indexed-10b981.svg)](https://context7.com/harshal-patel-in/interactive-2-5d-parallax)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Harshal-Patel-In/interactive-2-5d-parallax)
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/harshal-patel-in/interactive-2-5d-parallax?utm_source=readme&utm_medium=badge)
 [![Three.js](https://img.shields.io/badge/Three.js-r154%2B-black.svg)](https://threejs.org/)
 [![React Three Fiber](https://img.shields.io/badge/R3F-v8-white.svg)](https://docs.pmnd.rs/react-three-fiber/)
 [![Agent Skill v4.5](https://img.shields.io/badge/Agent%20Skill-v4.5.0-green.svg)](skills/interactive-2-5d-parallax/SKILL.md)
@@ -21,19 +26,22 @@ Inspired by the iconic [Zustand demo](https://github.com/pmndrs/zustand/tree/mai
 
 ---
 
-## 🛠️ Multi-Platform Installation & Discovery
+## <img src="assets/icons/wrench.svg" width="20" height="20" align="absmiddle" alt="" /> Multi-Platform Installation & Discovery
 
 | Platform | How to Install / Connect |
 | :--- | :--- |
-| **`skills.sh` (Vercel Agent Skills CLI)** | `npx skills add Harshal-Patel-In/interactive-2-5d-parallax --skill interactive-2-5d-parallax` |
+| **[`skills.sh`](https://skills.sh/Harshal-Patel-In/interactive-2-5d-parallax) (Vercel Agent Skills CLI)** | `npx skills add Harshal-Patel-In/interactive-2-5d-parallax --skill interactive-2-5d-parallax` |
+| **[npm](https://www.npmjs.com/package/interactive-2-5d-parallax) (Package + `parallax-mcp` CLI)** | `npm install interactive-2-5d-parallax` or run MCP directly via `npx -y -p interactive-2-5d-parallax parallax-mcp` |
 | **Claude Code CLI (Plugin + MCP)** | `/plugin marketplace add Harshal-Patel-In/interactive-2-5d-parallax` then `/plugin install interactive-2-5d-parallax@interactive-2-5d-parallax-marketplace` (or `claude --plugin-dir ./`) |
 | **Claude.ai Web UI (`.zip`)** | Enable **Settings > Capabilities > Code execution**, run `npm run release:zip` (or download from GitHub Releases), then **Customize / Plugins > Upload** `interactive-2-5d-parallax-v4.5.0.zip` |
 | **OpenAI Codex CLI** | Install via `npx skills add Harshal-Patel-In/interactive-2-5d-parallax --skill interactive-2-5d-parallax` (populates `.agents/skills/interactive-2-5d-parallax/SKILL.md`, invoke `$interactive-2-5d-parallax`) |
 | **ChatGPT Apps SDK / Remote MCP** | Start Streamable HTTP server via `PARALLAX_MCP_TOKEN=<secret> npm run mcp:http` (`POST http://127.0.0.1:8787/mcp` with `Authorization: Bearer <secret>`), set `PARALLAX_ALLOWED_ORIGINS` if exposing via ngrok/Cloudflare Tunnel |
 | **Google Antigravity (`agy`) & Gemini CLI** | `agy plugin install https://github.com/Harshal-Patel-In/interactive-2-5d-parallax` or `gemini skills install https://github.com/Harshal-Patel-In/interactive-2-5d-parallax --path skills/interactive-2-5d-parallax` |
 | **Cursor IDE** | Uses `.cursor-plugin/plugin.json` + `.mcp.json` |
-| **Context7 CLI** | `npx ctx7 skills install /Harshal-Patel-In/interactive-2-5d-parallax interactive-2-5d-parallax` |
+| **[Context7](https://context7.com/harshal-patel-in/interactive-2-5d-parallax) CLI** | `npx ctx7 skills install /Harshal-Patel-In/interactive-2-5d-parallax interactive-2-5d-parallax` |
 | **Zero-Build Standalone HTML** | `node skills/interactive-2-5d-parallax/scripts/scaffold-scene.mjs <assets> --mode=lite --copy-to ./resources --write .` *(add `--vendor-three` for offline Three.js)* |
+
+> Explore indexed architecture docs and Q&A on **[DeepWiki](https://deepwiki.com/Harshal-Patel-In/interactive-2-5d-parallax)** and interactive system diagrams on **[GitDiagram](https://gitdiagram.com/harshal-patel-in/interactive-2-5d-parallax)**.
 
 ### Runtime Support Expectations
 
@@ -45,7 +53,7 @@ Inspired by the iconic [Zustand demo](https://github.com/pmndrs/zustand/tree/mai
 
 ---
 
-## 📸 The Concept: Digital Multiplane Camera
+## <img src="assets/icons/camera.svg" width="20" height="20" align="absmiddle" alt="" /> The Concept: Digital Multiplane Camera
 
 Instead of building heavy 3D sculpts, this framework uses the **Multiplane Camera** technique pioneered in classic animation, placing 2D textured image planes along the 3D Z-axis:
 
@@ -65,26 +73,26 @@ World Origin [Z = 0]
 
 ---
 
-## ✨ Features in v4.5
+## <img src="assets/icons/sparkles.svg" width="20" height="20" align="absmiddle" alt="" /> Features in v4.5
 
-- 🔍 **7D Pixel + Header CV Engine (`analyze-layers.mjs`):**
+- <img src="assets/icons/scan-eye.svg" width="16" height="16" align="absmiddle" alt="" /> **7D Pixel + Header CV Engine (`analyze-layers.mjs`):**
   - Full pure-JS PNG scanline unfiltering across RGBA, Grayscale+Alpha, RGB, 1/2/4/8-bit indexed Palette, and Adam7 interlaced PNGs, plus pure-JS JPEG (`SOF`) and WebP (`VP8`/`VP8L`/`VP8X`) dimension header parsing.
   - Detects `PRE_COMPOSED_SCENE` vs. `STANDALONE_PROP_KIT` via 64×64 hollow-safe alpha occlusion matrices, normalizes prefix depth ranking (`n / maxNumPrefix`), flags tiny corner AI watermark specks (`cornerSpecks`), identifies tight-cropped Figma/Photoshop sprite cutouts, auto-mutes empty layers, calculates raw VRAM budgets, and writes a dual-canvas (`raw-stack` vs. `staged-stack`) `--qa-html` contact sheet.
-- ✂️ **Cohesive Multi-Prop Splitter & Speck Cleaner (`split-components.mjs`):**
+- <img src="assets/icons/scissors.svg" width="16" height="16" align="absmiddle" alt="" /> **Cohesive Multi-Prop Splitter & Speck Cleaner (`split-components.mjs`):**
   - Extracts cohesive objects (`inspect`, `split-layers`, `repack-peripheral`, `clean-specks`) while preserving soft outer glow halos and small attached satellites without mutating source originals (`scaffold-scene.mjs --copy-to` automatically strips isolated corner specks on PNG runtime copies).
-- 📱 **Bidirectional Desktop & Mobile Framing Engine:**
+- <img src="assets/icons/smartphone.svg" width="16" height="16" align="absmiddle" alt="" /> **Bidirectional Desktop & Mobile Framing Engine:**
   - Independently tunes **Desktop Framing** (`Cinema Fit`, `Smart Pan` vertical exploration, `Wide Stage` panoramic spread) and **Mobile Framing** (`Smart Crop` focal pan or `Cinema Fit`) across `9:16`, `4:5`, `1:1`, `4:3`, `16:9`, and `21:9` aspect ratios—preserving full-bleed portrait-on-portrait phone display without letterbox squeeze, stale WebGL framebuffer ghosting (`preserveDrawingBuffer: false` + reactive `setClearColor`), or tilt edge slice.
-- 🧩 **Dual Output Tracks (`--mode=r3f` & `--mode=lite`):**
+- <img src="assets/icons/layers.svg" width="16" height="16" align="absmiddle" alt="" /> **Dual Output Tracks (`--mode=r3f` & `--mode=lite`):**
   - **Track A (Zero-Build Lite HTML):** Single self-contained `index.html` using Three.js (`esm.sh` CDN or offline `--vendor-three`), dynamic safety bleed + `tanh` clamping, vertical pan exploration, gyroscope tilt, and floating pill HUD.
   - **Track B (Pro R3F Studio):** React Three Fiber scene with polygon/box `windZones` + `rigidZones` masks, GLSL foliage/ripple/breath/emitter/depth-relief shaders, 8-tap Poisson penumbra shadows, mapped DoF, Zero-G levitation (`floatAmp`, `rotSwayDeg`, `spinSpeed`), 5-second `.webm` loop capture, and Vite middleware plugin (`viteParallaxPlugin`).
-- 🎛️ **Live Studio HUD (`ParallaxStudioHUD.jsx`):**
+- <img src="assets/icons/sliders.svg" width="16" height="16" align="absmiddle" alt="" /> **Live Studio HUD (`ParallaxStudioHUD.jsx`):**
   - Glassmorphic pill Studio drawer with live Desktop/Mobile Framing toggles, interactive `Stage` controls (`Scale`, `Float`, `Offset X`, `Offset Y`), **Save & Sync**, **Spatial Pin Notes**, **Inspect Depth Map** (`Split`/`Heatmap`), and **Finalize & Clean Export**.
-- 🔌 **Built-In Zero-Dependency MCP Server (`mcp-server.mjs`):**
+- <img src="assets/icons/plug.svg" width="16" height="16" align="absmiddle" alt="" /> **Built-In Zero-Dependency MCP Server (`mcp-server.mjs`):**
   - Ready-to-run `stdio` and Streamable HTTP (`POST /mcp`) JSON-RPC 2.0 server exposing `analyze_layers`, `scaffold_parallax_scene`, `split_prop_sheet`, and `check_environment`.
 
 ---
 
-## 🚀 Quick Start
+## <img src="assets/icons/rocket.svg" width="20" height="20" align="absmiddle" alt="" /> Quick Start
 
 ### 1. Install Dependencies
 
@@ -186,20 +194,20 @@ export default function ParallaxHero({ showStudio = true }) {
 
 ---
 
-## 🤖 Antigravity AI Skill Usage
+## <img src="assets/icons/terminal.svg" width="20" height="20" align="absmiddle" alt="" /> AI Skill & Slash Command Usage
 
-When installed as an Antigravity customization, any coding agent can be invoked via slash commands:
+When installed in **Antigravity** or **Claude Code** (via [`commands/`](commands/)), invoke any of these workflows:
 
-- `/parallax`: Autonomous Creative Director scans assets, analyzes layers, and pitches concepts.
-- `/parallax plan <path>`: Analyzes images and outputs a visual ASCII blueprint for approval without modifying code.
-- `/parallax studio <path>`: Launches the live scene with the `ParallaxStudioHUD` overlay for real-time slider tuning.
-- `/parallax build <path>`: Scaffolds the scene component tree and verifies 60 FPS build.
+- `/parallax <path>`: Autonomous Creative Director scans assets, analyzes layers, and pitches concepts.
+- `/parallax plan <path>` *(or `/parallax-plan <path>` in Claude Code)*: Analyzes images and outputs a visual ASCII blueprint for approval without modifying code.
+- `/parallax studio <path>` *(or `/parallax-studio <path>` in Claude Code)*: Launches the live scene with the `ParallaxStudioHUD` overlay for real-time slider tuning.
+- `/parallax build <path>` *(or `/parallax-build <path>` in Claude Code)*: Scaffolds the scene component tree and verifies 60 FPS build.
 - `/parallax tweak wind=1.5 lerp=0.08`: Tunes physics parameters live.
 - `/parallax audit <path>`: Audits an existing scene against the Quality Floor.
 
 ---
 
-## 📚 Technical Documentation
+## <img src="assets/icons/book-open.svg" width="20" height="20" align="absmiddle" alt="" /> Technical Documentation
 
 Explore deep-dive references in [`skills/interactive-2-5d-parallax/references/`](skills/interactive-2-5d-parallax/references/):
 - [Layer Classification & Forensic Heuristics Guide](skills/interactive-2-5d-parallax/references/layer-heuristics.md)
@@ -210,6 +218,6 @@ Explore deep-dive references in [`skills/interactive-2-5d-parallax/references/`]
 
 ---
 
-## 📄 License
+## <img src="assets/icons/scale.svg" width="20" height="20" align="absmiddle" alt="" /> License
 
 MIT © 2026 Harshal-Patel-In. Free for commercial and personal use.
