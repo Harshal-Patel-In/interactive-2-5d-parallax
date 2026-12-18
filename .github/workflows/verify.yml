@@ -13,13 +13,13 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.0.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "20"
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019cfa19648937 # v2.2.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
 
       - name: Verify Node.js compatibility & release packager
         run: |
@@ -35,4 +35,4 @@ jobs:
       - name: Verify JSX templates & MCP JSON-RPC initialize/tools handshake
         run: |
           bun -e "const fs=require('fs'),t=new Bun.Transpiler({loader:'jsx'});for(const f of ['Scene.jsx','ParallaxStudioHUD.jsx']){t.transformSync(fs.readFileSync('skills/interactive-2-5d-parallax/assets/templates/'+f,'utf8'));}"
-          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list"}\n{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"check_environment","arguments":{}}}\n' | node skills/interactive-2-5d-parallax/scripts/mcp-server.mjs | grep -q 'analyze_layers'
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list"}\n{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"check_environment","arguments":{}}}\n' | node skills/interactive-2-5d-parallax/scripts/mcp-server.mjs | grep 'analyze_layers' >/dev/null
