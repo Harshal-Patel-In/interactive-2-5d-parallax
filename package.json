@@ -8,6 +8,7 @@
   },
   "files": [
     "skills/interactive-2-5d-parallax/",
+    "commands/",
     ".claude-plugin/",
     ".cursor-plugin/",
     ".mcp.json",

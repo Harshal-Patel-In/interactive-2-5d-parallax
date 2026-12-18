@@ -1,5 +1,6 @@
 {
   "name": "interactive-2-5d-parallax-marketplace",
+  "description": "Official marketplace for Interactive 2.5D Multiplane Parallax — a zero-API-key WebGL parallax engine, Agent Skill, and MCP server for Three.js and React Three Fiber.",
   "owner": {
     "name": "Harshal-Patel-In"
   },
