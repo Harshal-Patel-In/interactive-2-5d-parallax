@@ -88,7 +88,8 @@ flowchart TD
    bun scripts/analyze-layers.mjs <path-to-assets> --json --qa-html
    ```
    Extract `sceneAspect`, `packArchetype` (`PRE_COMPOSED_SCENE` vs `STANDALONE_PROP_KIT`), `multiPropSheetCount`, `cornerSpeckFiles`, `manifestFile`, `edgeTopology` (`FULL_WIDTH_TERRAIN`, `CORNER_VIGNETTE`, `FLOATING_CUTOUT`, `LOOPABLE_STRIP`), `cornerAnchor`, `swayPivot` (`0.0` bottom vs `1.0` top), `hasBakedShadow`, `isPixelArt`, `lightBias`, `avgColor`, `suggestedStage`, and `repeatX`.
-   - When `multiPropSheetCount > 0`, inspect/extract individual props safely without modifying originals using `bun scripts/split-components.mjs inspect <file.png>` (or `repack-peripheral <file.png> --out <out.png>` / `split-layers <file.png> --out-dir <staging-split-dir> --buckets=3`).
+   - When `multiPropSheetCount > 0`, inspect/extract individual props safely without modifying originals using `bun scripts/split-components.mjs inspect <file.png>` (or `repack-peripheral <file.png> --out <out.png> --avoid-box x0,y0,x1,y1 --report <split-report.json>` / `split-layers <file.png> --out-dir <staging-split-dir> --buckets=3 --report <split-report.json>`). Always pass `--report` when documenting or visualizing split changes so every cluster's `kept`/`removed` status and exact `sourceBox`/`destBox` provenance are preserved.
+   > **Global Install Sandbox Note:** If your agent runs inside a restricted terminal sandbox and `Test-Path` or `bun` returns `Access is denied` on globally installed paths like `~\.agents\skills\interactive-2-5d-parallax\scripts\*.mjs`, that is a **workspace sandbox boundary** (not a missing install or broken ACL). Resolve it by either **(a)** running the script command outside the sandbox after user approval, or **(b)** installing/copying the skill folder locally inside the active project workspace so `scripts/` sits inside the sandbox boundary.
 3. **Visually Inspect Key Layers Directly:** Read representative layer images (backdrop, hero subject, foreground overhang/cutout) directly — and check `.parallax/qa-contact-sheet.html` — so you see medium, strokes, baked drop shadows, text overlays, and lighting direction firsthand.
 
 ---
@@ -135,7 +136,7 @@ After user approval:
    ```bash
    bun scripts/scaffold-scene.mjs <assets-path> --mode=r3f --depth=medium --copy-to src/resources --config .parallax/plan.json --qa-html --write .
    ```
-   *(Or `--mode=lite --copy-to ./resources --config .parallax/plan.json --write .` for Track A; add `--vendor-three` to copy `three.module.min.js` locally when running strict offline/air-gapped demos.)*
+   *(Or `--mode=lite --copy-to ./resources --config .parallax/plan.json --write .` for Track A; add `--vendor-three` to copy `three.module.min.js` locally when running strict offline/air-gapped demos. If running from a global `~\.agents\skills\` install in a sandboxed terminal hits `Access is denied`, run outside the sandbox or use a workspace-local install.)*
 3. If a `depthMapUrl` (or matching `<layer>_depth.png`) is wired, verify its `Depth ✓ W×H` status chip in the Studio `Layers` tab and toggle `Inspect Depth Map` (`Split` / `Heatmap`) in Studio `Controls` to confirm pixel alignment visually.
 4. Ensure `vite.config.js` registers `viteParallaxPlugin()`, `<projectRoot>/index.html` includes `favicon.ico`, and `package.json` pins `postprocessing: "6.37.7"`.
 

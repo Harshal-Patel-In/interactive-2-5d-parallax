@@ -410,12 +410,19 @@ function Experience({
           ? 'FLOATING_CUTOUT'
           : 'FULL_WIDTH_TERRAIN');
 
+      const isWideStageFullBleed =
+        isWideStage &&
+        (index === 0 ||
+          topology === 'FULL_WIDTH_TERRAIN' ||
+          topology === 'CORNER_VIGNETTE' ||
+          layer.edgeLocked === true);
+
       let baseW, baseH;
       if (isContain) {
         baseW = viewportAspect >= effectiveAspect ? vWidth : vHeight * effectiveAspect;
         baseH = baseW / effectiveAspect;
       } else if (isWideStage) {
-        if (index === 0) {
+        if (isWideStageFullBleed) {
           baseW = vWidth * 1.14;
           baseH = baseW / effectiveAspect;
         } else {
@@ -450,7 +457,7 @@ function Experience({
         !isContain && !isWideStage && baseH > vHeight * 1.15 && cameraType === 'perspective';
 
       const edgeProtected =
-        isWideStage && index > 0
+        isWideStage && !isWideStageFullBleed
           ? false
           : topology === 'FULL_WIDTH_TERRAIN' ||
             topology === 'CORNER_VIGNETTE' ||
@@ -467,7 +474,7 @@ function Experience({
           ? Math.max(bleed, 1.12)
           : 1.02
         : isWideStage
-        ? index === 0
+        ? isWideStageFullBleed
           ? 1.08
           : 1.0
         : hasCustomScale && !edgeProtected
@@ -501,7 +508,7 @@ function Experience({
         effectiveBleed = Math.min(1.36, Math.max(bleed, 1.22));
       }
 
-      const wideStageScale = isWideStage && index > 0 ? (topology === 'FLOATING_CUTOUT' ? 1.18 : 1.24) : 1.0;
+      const wideStageScale = isWideStage && !isWideStageFullBleed ? (topology === 'FLOATING_CUTOUT' ? 1.18 : 1.24) : 1.0;
       const customScaleMult = layerScaleVal * wideStageScale;
       const planeW = baseW * effectiveBleed * customScaleMult;
       const planeH = baseH * effectiveBleed * customScaleMult;

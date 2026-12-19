@@ -7,8 +7,8 @@
  * Modes:
  * - `clean-specks <inputPngOrDir> --out <fileOrDir>`: Strips tiny isolated AI corner watermark specks cleanly.
  * - `inspect <inputPng> --json`: Reports morphology-merged object clusters without mutating files.
- * - `repack-peripheral <inputPng> --out <file> [--clear-center]`: Rebuilds clean peripheral cluster PNG (e.g. prop sheets 09/10).
- * - `split-layers <inputPng> --out-dir <dir> [--prefix <name>] [--buckets=2|3]`: Splits multi-prop sheets into depth sublayers.
+ * - `repack-peripheral <inputPng> --out <file> [--keep-center] [--avoid-box x0,y0,x1,y1] [--report <json>]`: Rebuilds clean peripheral cluster PNG (e.g. prop sheets 09/10).
+ * - `split-layers <inputPng> --out-dir <dir> [--prefix <name>] [--buckets=2|3] [--report <json>]`: Splits multi-prop sheets into depth sublayers.
  */
 
 import fs from 'node:fs';
@@ -28,7 +28,7 @@ function parseFlag(args, name, fallback = null) {
   const eq = args.find((a) => a.startsWith(`${name}=`));
   if (eq) return eq.slice(name.length + 1);
   const idx = args.indexOf(name);
-  if (idx >= 0 && idx + 1 < args.length && !/^--(out|out-dir|buckets|prefix|json|keep-center)(?:=|$)/.test(args[idx + 1])) {
+  if (idx >= 0 && idx + 1 < args.length && !/^--(out|out-dir|buckets|prefix|json|keep-center|avoid-box|report)(?:=|$)/.test(args[idx + 1])) {
     return args[idx + 1];
   }
   return fallback;
@@ -306,28 +306,99 @@ export function cleanCornerSpecksFile(srcFile, dstFile) {
   return { trimmed: cornerSpeckIds.size };
 }
 
-export function repackPeripheral(srcFile, dstFile, { clearCenter = true } = {}) {
+function parseAvoidBox(raw) {
+  if (!raw) return null;
+  const parts = String(raw).split(',').map((n) => parseFloat(n.trim()));
+  if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) return null;
+  const [x0, y0, x1, y1] = parts;
+  return {
+    x0: Math.max(0, Math.min(x0, x1)),
+    y0: Math.max(0, Math.min(y0, y1)),
+    x1: Math.min(1, Math.max(x0, x1)),
+    y1: Math.min(1, Math.max(y0, y1)),
+  };
+}
+
+function boxOverlapsNormalized(normBox, avoidBox) {
+  const [bx0, by0, bx1, by1] = normBox;
+  return bx0 < avoidBox.x1 && bx1 > avoidBox.x0 && by0 < avoidBox.y1 && by1 > avoidBox.y0;
+}
+
+export function repackPeripheral(srcFile, dstFile, { clearCenter = true, avoidBox = null, reportPath = null } = {}) {
   const decoded = decodePngRgba(srcFile);
   if (!decoded?.rgba) throw new Error(`Cannot decode RGBA PNG: ${srcFile}`);
   const { width, height, rgba } = decoded;
-  const { labelMap, clusters } = extractCohesiveClusters(rgba, width, height);
+  const { labelMap, clusters, cornerSpeckIds } = extractCohesiveClusters(rgba, width, height);
+
+  const exclusion = clearCenter
+    ? avoidBox || { x0: 0.28, y0: 0.22, x1: 0.72, y1: 0.78 }
+    : null;
 
   const selected = [];
+  const removed = [];
   for (const c of clusters) {
-    const inCenter = c.cx > 0.28 && c.cx < 0.72 && c.cy > 0.22 && c.cy < 0.78;
-    if (clearCenter && inCenter) continue;
-    selected.push(c);
+    const hitsExclusion = exclusion
+      ? (avoidBox
+          ? boxOverlapsNormalized(c.normBox, exclusion)
+          : c.cx > exclusion.x0 && c.cx < exclusion.x1 && c.cy > exclusion.y0 && c.cy < exclusion.y1)
+      : false;
+    if (hitsExclusion) {
+      removed.push(c);
+    } else {
+      selected.push(c);
+    }
   }
-  const finalSet = selected.length > 0 ? selected : clusters.slice(1); // Never wipe whole canvas
+  const fallbackKept = selected.length === 0;
+  const finalSet = fallbackKept ? clusters.slice(1) : selected; // Never wipe whole canvas
+  const finalIds = new Set(finalSet.map((c) => c.id));
   const allowed = new Set();
   for (const c of finalSet) {
     for (const id of c.rawIdSet) allowed.add(id);
   }
   writeMaskedPng(width, height, rgba, labelMap, allowed, dstFile);
-  return { keptClusters: finalSet.length, totalClusters: clusters.length, outPath: dstFile };
+
+  const report = {
+    sourceFile: path.basename(srcFile),
+    outFile: path.basename(dstFile),
+    resolution: [width, height],
+    avoidBox: exclusion ? [exclusion.x0, exclusion.y0, exclusion.x1, exclusion.y1] : null,
+    fallbackApplied: fallbackKept,
+    cornerSpecks: cornerSpeckIds.size,
+    totalClusters: clusters.length,
+    keptClusters: finalSet.length,
+    removedClusters: clusters.length - finalSet.length,
+    clusters: clusters.map((c, idx) => {
+      const kept = finalIds.has(c.id);
+      return {
+        index: idx + 1,
+        id: c.id,
+        status: kept ? 'kept' : 'removed',
+        areaPx: c.count,
+        center: [c.cx, c.cy],
+        sourceBox: c.normBox,
+        destBox: kept ? c.normBox : null,
+        sourcePxBox: [c.minX, c.minY, c.maxX - c.minX + 1, c.maxY - c.minY + 1],
+        dx: 0,
+        dy: 0,
+        scale: 1.0,
+      };
+    }),
+  };
+
+  if (reportPath) {
+    safeWriteFileNoFollow(reportPath, Buffer.from(JSON.stringify(report, null, 2), 'utf8'));
+  }
+  return {
+    keptClusters: finalSet.length,
+    removedClusters: report.removedClusters,
+    totalClusters: clusters.length,
+    outPath: dstFile,
+    reportPath: reportPath || null,
+    report,
+  };
 }
 
-export function splitIntoBuckets(srcFile, outDir, { buckets = 2, prefix = null } = {}) {
+export function splitIntoBuckets(srcFile, outDir, { buckets = 2, prefix = null, reportPath = null } = {}) {
   const decoded = decodePngRgba(srcFile);
   if (!decoded?.rgba) throw new Error(`Cannot decode RGBA PNG: ${srcFile}`);
   const { width, height, rgba } = decoded;
@@ -350,13 +421,49 @@ export function splitIntoBuckets(srcFile, outDir, { buckets = 2, prefix = null }
   clusters.forEach((c, i) => bucketLists[i % k].push(c));
 
   const outputs = [];
+  const clusterReport = [];
   bucketLists.forEach((list, bIdx) => {
     const allowed = new Set();
     for (const c of list) for (const id of c.rawIdSet) allowed.add(id);
     const outPath = path.join(absOutDir, `${stem}_split_${bIdx + 1}.png`);
     writeMaskedPng(width, height, rgba, labelMap, allowed, outPath);
     outputs.push({ file: outPath, clusterCount: list.length });
+    list.forEach((c) => {
+      clusterReport.push({
+        bucket: bIdx + 1,
+        outFile: path.basename(outPath),
+        id: c.id,
+        status: 'kept',
+        areaPx: c.count,
+        center: [c.cx, c.cy],
+        sourceBox: c.normBox,
+        destBox: c.normBox,
+        sourcePxBox: [c.minX, c.minY, c.maxX - c.minX + 1, c.maxY - c.minY + 1],
+        dx: 0,
+        dy: 0,
+        scale: 1.0,
+      });
+    });
   });
+  if (reportPath) {
+    safeWriteFileNoFollow(
+      reportPath,
+      Buffer.from(
+        JSON.stringify(
+          {
+            sourceFile: path.basename(srcFile),
+            resolution: [width, height],
+            buckets: outputs.length,
+            outputs: outputs.map((o) => ({ file: path.basename(o.file), clusterCount: o.clusterCount })),
+            clusters: clusterReport,
+          },
+          null,
+          2
+        ),
+        'utf8'
+      )
+    );
+  }
   return outputs;
 }
 
@@ -370,8 +477,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
       'Usage:\n' +
       '  bun split-components.mjs inspect <input.png> [--json]\n' +
       '  bun split-components.mjs clean-specks <input.png|dir> --out <file|dir>\n' +
-      '  bun split-components.mjs repack-peripheral <input.png> --out <output.png>\n' +
-      '  bun split-components.mjs split-layers <input.png> --out-dir <dir> [--buckets=2|3] [--prefix=name]'
+      '  bun split-components.mjs repack-peripheral <input.png> --out <output.png> [--keep-center] [--avoid-box x0,y0,x1,y1] [--report <report.json>]\n' +
+      '  bun split-components.mjs split-layers <input.png> --out-dir <dir> [--buckets=2|3] [--prefix=name] [--report <report.json>]'
     );
     process.exit(1);
   }
@@ -413,13 +520,23 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
   } else if (cmd === 'repack-peripheral') {
     const outPath = parseFlag(args, '--out', null);
     if (!outPath) throw new Error('--out is required for repack-peripheral');
-    const res = repackPeripheral(target, outPath, { clearCenter: !args.includes('--keep-center') });
-    console.log(`✓ Repacked ${res.keptClusters}/${res.totalClusters} peripheral clusters -> ${res.outPath}`);
+    const avoidBox = parseAvoidBox(parseFlag(args, '--avoid-box', null));
+    const reportPath = parseFlag(args, '--report', null);
+    const res = repackPeripheral(target, outPath, {
+      clearCenter: !args.includes('--keep-center'),
+      avoidBox,
+      reportPath,
+    });
+    console.log(
+      `✓ Repacked ${res.keptClusters}/${res.totalClusters} peripheral clusters -> ${res.outPath}` +
+        (res.reportPath ? ` (report: ${res.reportPath})` : '')
+    );
   } else if (cmd === 'split-layers') {
     const outDir = parseFlag(args, '--out-dir', '') || path.dirname(target);
     const buckets = parseInt(parseFlag(args, '--buckets', '2'), 10) || 2;
     const prefix = parseFlag(args, '--prefix', null);
-    const outs = splitIntoBuckets(target, outDir, { buckets, prefix });
+    const reportPath = parseFlag(args, '--report', null);
+    const outs = splitIntoBuckets(target, outDir, { buckets, prefix, reportPath });
     console.log(`✓ Split into ${outs.length} sublayer PNGs:`, JSON.stringify(outs));
   } else {
     throw new Error(`Unknown command: ${cmd}`);
