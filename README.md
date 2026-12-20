@@ -9,6 +9,7 @@
 # Interactive 2.5D Multiplane Parallax v4.5
 **Universal Open-Source WebGL Parallax Engine with 7D Boundary/Occlusion CV, Cohesive Prop Splitting, Dynamic Safety-Envelope Bleed, Dual Tracks (Lite HTML & Pro R3F), Live Studio HUD, and Built-In MCP Server**
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Showcase%20Site-d9462f.svg)](https://interactive-2-5d-parallax-site.harshalpatel0210.workers.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![npm](https://img.shields.io/npm/v/interactive-2-5d-parallax?color=cb3837&label=npm)](https://www.npmjs.com/package/interactive-2-5d-parallax)
 [![skills.sh](https://img.shields.io/badge/skills.sh-interactive--2--5d--parallax-black.svg)](https://skills.sh/Harshal-Patel-In/interactive-2-5d-parallax)
@@ -17,10 +18,12 @@
 [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/harshal-patel-in/interactive-2-5d-parallax?utm_source=readme&utm_medium=badge)
 [![Three.js](https://img.shields.io/badge/Three.js-r154%2B-black.svg)](https://threejs.org/)
 [![React Three Fiber](https://img.shields.io/badge/R3F-v8-white.svg)](https://docs.pmnd.rs/react-three-fiber/)
-[![Agent Skill v4.5](https://img.shields.io/badge/Agent%20Skill-v4.5.0-green.svg)](skills/interactive-2-5d-parallax/SKILL.md)
+[![Agent Skill v4.5.1](https://img.shields.io/badge/Agent%20Skill-v4.5.1-green.svg)](skills/interactive-2-5d-parallax/SKILL.md)
 [![MCP Ready](https://img.shields.io/badge/MCP-Stdio%20%2B%20HTTP-amber.svg)](skills/interactive-2-5d-parallax/scripts/mcp-server.mjs)
 
 A universal, **zero-API-key, zero-Python** creative development framework, Agent Skill (`agentskills.io`), and Model Context Protocol (MCP) server to transform flat 2D image layers (PNG, JPG, WebP) from Photoshop, Figma, or AI generators into a responsive, interactive 2.5D multiplane WebGL background with physical mouse & gyroscope tracking, atmospheric depth, Zero-G levitation, and custom GLSL shaders.
+
+**Live Showcase & Interactive Diorama Lab:** [interactive-2-5d-parallax-site.harshalpatel0210.workers.dev](https://interactive-2-5d-parallax-site.harshalpatel0210.workers.dev/)
 
 Inspired by the iconic [Zustand demo](https://github.com/pmndrs/zustand/tree/main/examples/demo), generalized into a dual-track system (**Zero-Build Lite HTML** or **Pro React Three Fiber Studio**) that works across coding agents (`Claude Code`, `Codex CLI`, `Gemini CLI`, `Antigravity`, `Cursor`) and MCP clients (`ChatGPT Apps SDK`, `Claude Web/Desktop`).
 
@@ -33,7 +36,7 @@ Inspired by the iconic [Zustand demo](https://github.com/pmndrs/zustand/tree/mai
 | **[`skills.sh`](https://skills.sh/Harshal-Patel-In/interactive-2-5d-parallax) (Vercel Agent Skills CLI)** | `npx skills add Harshal-Patel-In/interactive-2-5d-parallax --skill interactive-2-5d-parallax` |
 | **[npm](https://www.npmjs.com/package/interactive-2-5d-parallax) (Package + `parallax-mcp` CLI)** | `npm install interactive-2-5d-parallax` or run MCP directly via `npx -y -p interactive-2-5d-parallax parallax-mcp` |
 | **Claude Code CLI (Plugin + MCP)** | `/plugin marketplace add Harshal-Patel-In/interactive-2-5d-parallax` then `/plugin install interactive-2-5d-parallax@interactive-2-5d-parallax-marketplace` (or `claude --plugin-dir ./`) |
-| **Claude.ai Web UI (`.zip`)** | Enable **Settings > Capabilities > Code execution**, run `npm run release:zip` (or download from GitHub Releases), then **Customize / Plugins > Upload** `interactive-2-5d-parallax-v4.5.0.zip` |
+| **Claude.ai Web UI (`.zip`)** | Enable **Settings > Capabilities > Code execution**, run `npm run release:zip` (or download from GitHub Releases), then **Customize / Plugins > Upload** `interactive-2-5d-parallax-v4.5.1.zip` |
 | **OpenAI Codex CLI** | Install via `npx skills add Harshal-Patel-In/interactive-2-5d-parallax --skill interactive-2-5d-parallax` (populates `.agents/skills/interactive-2-5d-parallax/SKILL.md`, invoke `$interactive-2-5d-parallax`) |
 | **ChatGPT Apps SDK / Remote MCP** | Start Streamable HTTP server via `PARALLAX_MCP_TOKEN=<secret> npm run mcp:http` (`POST http://127.0.0.1:8787/mcp` with `Authorization: Bearer <secret>`), set `PARALLAX_ALLOWED_ORIGINS` if exposing via ngrok/Cloudflare Tunnel |
 | **Google Antigravity (`agy`) & Gemini CLI** | `agy plugin install https://github.com/Harshal-Patel-In/interactive-2-5d-parallax` or `gemini skills install https://github.com/Harshal-Patel-In/interactive-2-5d-parallax --path skills/interactive-2-5d-parallax` |
