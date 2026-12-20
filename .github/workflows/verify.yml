@@ -30,7 +30,7 @@ jobs:
           node --check skills/interactive-2-5d-parallax/scripts/build-release.mjs
           node --check skills/interactive-2-5d-parallax/assets/templates/viteParallaxPlugin.js
           node skills/interactive-2-5d-parallax/scripts/build-release.mjs
-          sha256sum dist/interactive-2-5d-parallax-v4.5.0.zip
+          sha256sum dist/interactive-2-5d-parallax-v*.zip
 
       - name: Verify JSX templates & MCP JSON-RPC initialize/tools handshake
         run: |
