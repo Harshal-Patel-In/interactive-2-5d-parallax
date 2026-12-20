@@ -60,8 +60,15 @@
   "peerDependencies": {
     "@react-three/drei": ">=9.0.0",
     "@react-three/fiber": ">=8.0.0",
-    "@react-three/postprocessing": "^2.14.13",
+    "@react-three/postprocessing": "^2.14.13 || ^3.0.0",
     "postprocessing": "6.37.7",
     "three": ">=0.154.0"
+  },
+  "peerDependenciesMeta": {
+    "@react-three/drei": { "optional": true },
+    "@react-three/fiber": { "optional": true },
+    "@react-three/postprocessing": { "optional": true },
+    "postprocessing": { "optional": true },
+    "three": { "optional": true }
   }
 }

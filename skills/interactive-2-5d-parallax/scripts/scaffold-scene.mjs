@@ -704,7 +704,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
   const args = process.argv.slice(2);
   const targetAssetsDir = findPositionalArg(args);
   if (!targetAssetsDir) {
-    console.log('Usage: bun scaffold-scene.mjs <assets-dir> [--mode=r3f|lite] [--depth=low|medium|high] [--copy-to <dir>] [--write <projectDir|file>] [--particles <Name|none>] [--config <plan.json>] [--qa-html] [--vendor-three]');
+    console.log('Usage: bun scaffold-scene.mjs <assets-dir> [--mode=r3f|lite] [--depth=low|medium|high] [--copy-to <dir>] [--write <projectDir|file>] [--particles <Name|none>] [--config <plan.json>] [--qa-html] [--vendor-three] [--clean-specks]');
     process.exit(1);
   }
 
@@ -718,6 +718,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
   const vendorThree = args.includes('--vendor-three');
   const qaHtmlFlag = args.includes('--qa-html');
   const keepSpecks = args.includes('--keep-specks');
+  const cleanSpecks = args.includes('--clean-specks') && !keepSpecks;
   const applySuggestedFlag = args.includes('--apply-suggested-stage');
 
   let plan = {};
@@ -737,9 +738,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
 
   if (copyTo) {
     const auxFiles = analyzed.flatMap((l) => [l.depthMapFile, l.windMaskFile].filter(Boolean));
-    const speckFiles = keepSpecks
-      ? []
-      : analyzed.filter((l) => Array.isArray(l.cornerSpecks) && l.cornerSpecks.length > 0).map((l) => l.file);
+    const speckFiles = cleanSpecks
+      ? analyzed.filter((l) => Array.isArray(l.cornerSpecks) && l.cornerSpecks.length > 0).map((l) => l.file)
+      : [];
     const cleanedCount = copyAssetsCleanly(
       targetAssetsDir,
       path.resolve(copyTo),
