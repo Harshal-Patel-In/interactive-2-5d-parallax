@@ -199,14 +199,14 @@ export default function ParallaxHero({ showStudio = true }) {
 
 ## <img src="assets/icons/terminal.svg" width="20" height="20" align="absmiddle" alt="" /> AI Skill & Slash Command Usage
 
-When installed in **Antigravity** or **Claude Code** (via [`commands/`](commands/)), invoke any of these workflows:
+When installed in **Antigravity** or **Claude Code** (via [`commands/`](commands/)), invoke any of the four shipped workflows:
 
 - `/parallax <path>`: Autonomous Creative Director scans assets, analyzes layers, and pitches concepts.
 - `/parallax plan <path>` *(or `/parallax-plan <path>` in Claude Code)*: Analyzes images and outputs a visual ASCII blueprint for approval without modifying code.
 - `/parallax studio <path>` *(or `/parallax-studio <path>` in Claude Code)*: Launches the live scene with the `ParallaxStudioHUD` overlay for real-time slider tuning.
 - `/parallax build <path>` *(or `/parallax-build <path>` in Claude Code)*: Scaffolds the scene component tree and verifies 60 FPS build.
-- `/parallax tweak wind=1.5 lerp=0.08`: Tunes physics parameters live.
-- `/parallax audit <path>`: Audits an existing scene against the Quality Floor.
+
+You can also ask in natural language (e.g., *"plan a 2.5D parallax scene from `./layers`"*, *"tune wind strength and lerp"*, or *"audit this scene for seams and DoF issues"*).
 
 ---
 
