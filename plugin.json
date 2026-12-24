@@ -1,7 +1,7 @@
 {
   "name": "interactive-2-5d-parallax",
   "displayName": "Interactive 2.5D Parallax Backgrounds v4.5",
-  "version": "4.5.0",
+  "version": "4.5.2",
   "description": "Transform 2D PNG/JPG layers into bespoke 2.5D multiplane WebGL scenes with 7D boundary/shadow CV forensics, dynamic Creative Director planning, dynamic safety-envelope bleed, mapped DoF, and Live Studio HUD.",
   "author": "Harshal-Patel-In",
   "homepage": "https://github.com/Harshal-Patel-In/interactive-2-5d-parallax#readme",
