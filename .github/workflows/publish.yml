@@ -1,0 +1,41 @@
+name: Publish to npm with Provenance
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Ensure npm supports OIDC Trusted Publishing
+        run: npm install -g npm@latest
+
+      - name: Verify package scripts & MCP server
+        run: |
+          node --check skills/interactive-2-5d-parallax/scripts/analyze-layers.mjs
+          node --check skills/interactive-2-5d-parallax/scripts/split-components.mjs
+          node --check skills/interactive-2-5d-parallax/scripts/scaffold-scene.mjs
+          node --check skills/interactive-2-5d-parallax/scripts/mcp-server.mjs
+          node --check skills/interactive-2-5d-parallax/scripts/build-release.mjs
+          node --check skills/interactive-2-5d-parallax/assets/templates/viteParallaxPlugin.js
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list"}\n' | node skills/interactive-2-5d-parallax/scripts/mcp-server.mjs | grep 'analyze_layers' >/dev/null
+
+      - name: Publish to npm with provenance
+        run: npm publish --provenance --access public
